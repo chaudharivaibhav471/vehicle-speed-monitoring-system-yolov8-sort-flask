@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vehicle Speed Monitoring System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container mt-4 text-center">
+
+    <!-- Title -->
+    <h2 class="mb-4">🚗 Vehicle Speed Monitoring System</h2>
+
+    <!-- Video Display -->
+    <div class="border rounded shadow mb-3">
+        <img src="{{ url_for('video_feed') }}" width="800" height="450">
+    </div>
+
+    <!-- Vehicle Counts -->
+    <h5>Total Vehicles Passed: <span id="vehicleCount">0</span></h5>
+    <h5 class="text-danger">High-Speed Vehicles: <span id="highSpeedCount">0</span></h5>
+
+    <!-- Buttons -->
+    <div class="d-flex justify-content-center mb-3">
+        <form action="/load" method="post" enctype="multipart/form-data" class="me-2">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('videoFile').click()">Load Video</button>
+            <input type="file" name="video" id="videoFile" style="display:none;" onchange="this.form.submit()">
+        </form>
+
+        <a href="/start" class="btn btn-success me-2">Start Tracking</a>
+        <a href="/stop" class="btn btn-warning me-2">Stop Tracking</a>
+        <button class="btn btn-info me-2" onclick="toggleLogs()">View Logs</button>
+        <a href="/exit" class="btn btn-danger">Exit</a>
+    </div>
+
+    <!-- Logs -->
+    <div id="logPanel" class="border rounded p-3 bg-white mt-3" style="display:none;">
+        <h5>Logs</h5>
+        <div>
+            {% for log in logs %}
+                <p class="text-start">{{ log }}</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleLogs() {
+    var panel = document.getElementById("logPanel");
+    panel.style.display = (panel.style.display === "none") ? "block" : "none";
+}
+
+// 🔄 Poll stats every second
+setInterval(() => {
+    fetch("/stats")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("vehicleCount").innerText = data.vehicle_count;
+            document.getElementById("highSpeedCount").innerText = data.high_speed_count;
+        });
+}, 1000);
+</script>
+</body>
+</html>
